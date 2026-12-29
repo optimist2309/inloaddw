@@ -25,5 +25,6 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
-  "description": "Save photos, reels and carousels from public Instagram posts."
+  "description": "Save photos, reels and carousels from public Instagram posts.",
+  "license": "MIT"
 }

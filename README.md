@@ -84,3 +84,7 @@ lookup comes from the server's address, and every download uses its bandwidth.
 Only save things you made or have permission to use. Automated downloading may
 go against Instagram's terms. This project isn't affiliated with Instagram or
 Meta.
+
+## License
+
+[MIT](LICENSE)
