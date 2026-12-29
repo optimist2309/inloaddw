@@ -1,26 +1,164 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  color-scheme: light dark;
+  --page: #ffc22e;
+  --page-glow: #ffd566;
+  --ink: #1f1a14;
+  --body: #f6f4ef;
+  --body-edge: #d3cdc0;
+  --body-ink: #1f1a14;
+  --body-muted: #625b4f;
+  --field: #ffffff;
+  --field-edge: #8f8778;
+  --alert: #ae1c14;
 }
 
 @media (prefers-color-scheme: dark) {
+  /* A darkroom under its red safelight. */
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --page: #2b0807;
+    --page-glow: #6b1510;
+    --ink: #ffe9e2;
+    --body: #2a2829;
+    --body-edge: #131213;
+    --body-ink: #f5f1ec;
+    --body-muted: #b5aea8;
+    --field: #171617;
+    --field-edge: #77706c;
+    --alert: #ff9d91;
   }
 }
 
+@theme inline {
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-body-edge: var(--body-edge);
+  --color-body-ink: var(--body-ink);
+  --color-body-muted: var(--body-muted);
+  --color-field: var(--field);
+  --color-field-edge: var(--field-edge);
+  --color-alert: var(--alert);
+  --color-shutter: #d3261b;
+  --color-shutter-edge: #8c130b;
+  --color-print: #fdfcf9;
+  --color-print-ink: #1f1a14;
+  --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-dela);
+  --font-marker: var(--font-gochi);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: radial-gradient(
+      ellipse 70rem 40rem at 50% 14rem,
+      var(--page-glow),
+      transparent 70%
+    )
+    no-repeat var(--page);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+.camera {
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.25),
+    0 10px 0 var(--body-edge),
+    0 28px 40px -12px rgb(40 15 0 / 0.45);
+}
+
+.rainbow {
+  background: linear-gradient(
+    #e0352b 0 20%,
+    #f47b20 20% 40%,
+    #fbc02d 40% 60%,
+    #3fa45b 60% 80%,
+    #2b83c6 80%
+  );
+}
+
+/* Six half-planes pushed out from the centre leave a hexagonal opening. */
+.iris {
+  --opening: 13px;
+}
+.iris[data-state="busy"] {
+  --opening: 4px;
+}
+.iris[data-state="done"] {
+  --opening: 25px;
+}
+.iris-blade {
+  transform: rotate(var(--angle)) translateX(var(--opening));
+  transition: transform 450ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.iris[data-state="busy"] .iris-blades {
+  animation: iris-turn 1.8s linear infinite;
+}
+@keyframes iris-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* One pop per lookup, never a repeating strobe. */
+.flash[data-state="busy"] {
+  animation: flash-pop 700ms ease-out;
+}
+@keyframes flash-pop {
+  15% {
+    background-color: #fff;
+    box-shadow: 0 0 60px 24px rgb(255 255 255 / 0.85);
+  }
+}
+
+/* Hides prints above the camera's bottom edge and leaves the other sides open. */
+.tray {
+  clip-path: inset(0 -100vmax -100vmax);
+}
+
+.print {
+  box-shadow:
+    0 1px 2px rgb(40 15 0 / 0.3),
+    0 14px 28px -10px rgb(40 15 0 / 0.5);
+  rotate: var(--tilt);
+  animation: eject 900ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  animation-delay: var(--delay);
+}
+@keyframes eject {
+  from {
+    transform: translateY(calc(-100% - 3rem));
+    rotate: 0deg;
+  }
+}
+
+.develop {
+  animation: develop 2.6s ease-out backwards;
+  animation-delay: calc(var(--delay) + 350ms);
+}
+@keyframes develop {
+  from {
+    filter: brightness(0.25) sepia(1) saturate(0.4) blur(5px);
+  }
+  50% {
+    filter: brightness(0.75) sepia(0.7) saturate(0.7) blur(1px);
+  }
+}
+
+.hint {
+  transition: transform 350ms ease-in;
+}
+.hint[data-state="busy"] {
+  transform: translateY(-110%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print,
+  .develop,
+  .flash[data-state="busy"],
+  .iris[data-state="busy"] .iris-blades {
+    animation: none;
+  }
+  .iris-blade,
+  .hint {
+    transition: none;
+  }
 }
