@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# inloaddw
 
-## Getting Started
+[![CI](https://github.com/optimist2309/inloaddw/actions/workflows/ci.yml/badge.svg)](https://github.com/optimist2309/inloaddw/actions/workflows/ci.yml)
 
-First, run the development server:
+Save photos, reels and carousels from public Instagram posts. Paste a link into
+the camera, and the media slides out as instant prints, ready to download.
+
+![A cream instant camera on a yellow page, with a link in its input and two photo prints below it](docs/screenshot-light.png)
+
+<details>
+<summary>Dark mode</summary>
+
+![The same camera in charcoal, on a dark red darkroom background](docs/screenshot-dark.png)
+
+</details>
+
+## Features
+
+- Downloads photos, reels and every item in a carousel
+- Bundles a whole carousel into one ZIP, built in the browser
+- Reads a copied link with one tap
+- Installs as an app, and appears in Android's share sheet once installed
+- Follows the system's light or dark mode and reduced motion setting
+- Needs no Instagram login or API key
+
+## Getting started
+
+You need Node.js 20.9 or later.
 
 ```bash
+git clone git@github.com:optimist2309/inloaddw.git
+cd inloaddw
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command             | What it does                         |
+| ------------------- | ------------------------------------ |
+| `npm run dev`       | Starts the development server        |
+| `npm run build`     | Creates a production build           |
+| `npm start`         | Serves the production build          |
+| `npm run lint`      | Runs ESLint                          |
+| `npm run typecheck` | Generates route types and runs `tsc` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How it works
 
-## Learn More
+1. `GET /api/post?url=…` takes the shortcode from the link, fetches the page
+   Instagram serves for embedding that post, and returns its media as JSON.
+2. `GET /api/media?url=…&name=…` streams one file back as an attachment. It only
+   accepts Instagram's media hosts, so it can't be used as an open proxy.
 
-To learn more about Next.js, take a look at the following resources:
+| Path                    | Purpose                                   |
+| ----------------------- | ----------------------------------------- |
+| `lib/instagram.ts`      | Link parsing and reading the embed page   |
+| `app/api/`              | The two endpoints above                   |
+| `app/downloader.tsx`    | Form, results, ZIP, paste and share logic |
+| `app/camera-parts.tsx`  | The camera illustration                   |
+| `app/manifest.ts`       | Install and share sheet settings          |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Built with Next.js 16, React 19 and Tailwind CSS 4.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Limitations
 
-## Deploy on Vercel
+- Private posts, stories and posts with embedding turned off aren't available.
+- Instagram withholds some videos from embeds, usually over copyrighted audio.
+  The app shows the cover image and says so.
+- `instagram.com/share/…` links aren't supported yet.
+- The embed page is undocumented, so a change by Instagram can break lookups.
+  The fix will usually be in `lib/instagram.ts`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deployment
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The app needs a Node.js server, so static hosts such as GitHub Pages won't work.
+Pasting, installing and sharing to the app need HTTPS everywhere except
+`localhost`.
+
+There is no rate limiting. Add it before making a deployment public: every
+lookup comes from the server's address, and every download uses its bandwidth.
+
+## Responsible use
+
+Only save things you made or have permission to use. Automated downloading may
+go against Instagram's terms. This project isn't affiliated with Instagram or
+Meta.
