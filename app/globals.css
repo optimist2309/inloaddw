@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --page: #ffc22e;
   --page-glow: #ffd566;
   --ink: #1f1a14;
@@ -14,23 +14,23 @@
   --alert: #ae1c14;
 }
 
-@media (prefers-color-scheme: dark) {
-  /* A darkroom under its red safelight. */
-  :root {
-    --page: #2b0807;
-    --page-glow: #6b1510;
-    --ink: #ffe9e2;
-    --body: #2a2829;
-    --body-edge: #131213;
-    --body-ink: #f5f1ec;
-    --body-muted: #b5aea8;
-    --field: #171617;
-    --field-edge: #77706c;
-    --alert: #ff9d91;
-  }
+/* A darkroom under its red safelight. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #2b0807;
+  --page-glow: #6b1510;
+  --ink: #ffe9e2;
+  --body: #2a2829;
+  --body-edge: #131213;
+  --body-ink: #f5f1ec;
+  --body-muted: #b5aea8;
+  --field: #171617;
+  --field-edge: #77706c;
+  --alert: #ff9d91;
 }
 
 @theme inline {
+  --color-page: var(--page);
   --color-ink: var(--ink);
   --color-body: var(--body);
   --color-body-edge: var(--body-edge);
@@ -57,6 +57,18 @@ body {
     no-repeat var(--page);
   color: var(--ink);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Styled from the attribute, so the switch is right before React loads. */
+.theme-knob {
+  transition: translate 250ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+[data-theme="dark"] .theme-knob {
+  translate: 2.25rem;
+}
+:root:not([data-theme="dark"]) .theme-moon,
+[data-theme="dark"] .theme-sun {
+  display: none;
 }
 
 .camera {
@@ -158,6 +170,7 @@ body {
     animation: none;
   }
   .iris-blade,
+  .theme-knob,
   .hint {
     transition: none;
   }
