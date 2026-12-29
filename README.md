@@ -20,7 +20,8 @@ the camera, and the media slides out as instant prints, ready to download.
 - Bundles a whole carousel into one ZIP, built in the browser
 - Reads a copied link with one tap
 - Installs as an app, and appears in Android's share sheet once installed
-- Follows the system's light or dark mode and reduced motion setting
+- Has a dark mode switch, which follows the system until you choose
+- Respects the system's reduced motion setting
 - Needs no Instagram login or API key
 
 ## Getting started
